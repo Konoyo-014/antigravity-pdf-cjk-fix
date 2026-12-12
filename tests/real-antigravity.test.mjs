@@ -160,7 +160,6 @@ test('real signed Antigravity.app renders Chinese PDF and translates UI via --re
       env: { ...process.env, DEV_URL: `http://127.0.0.1:${port}/` },
       enablePdfFix: true,
       enableI18n: true,
-      allowedHttpOrigin: `http://127.0.0.1:${port}`,
       startupTimeoutMs: 30000,
       onReady: async ({ child, pipe, controller }) => {
         try {

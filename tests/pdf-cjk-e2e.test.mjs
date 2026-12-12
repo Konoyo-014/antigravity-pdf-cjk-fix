@@ -178,7 +178,6 @@ async function runBrowserMatrix(port, { withFix, loaderPath = '/workers/pdfjs_lo
           enablePdfFix: true,
           enableI18n: false,
           assetsRoot: ASSETS_ROOT,
-          allowedHttpOrigin: `http://127.0.0.1:${port}`,
           onReady: () => {
             clearTimeout(timer);
             resolve();

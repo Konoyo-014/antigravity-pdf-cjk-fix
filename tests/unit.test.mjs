@@ -174,17 +174,11 @@ test('buildPatchedLoaderModuleSource contains expected ESM bridge', () => {
   assert.ok(src.includes("__resolvePdfjs"));
 });
 
-test('parseHubOrigin enforces https loopback by default and single explicit allowedHttpOrigin', () => {
+test('parseHubOrigin accepts http and https loopback origins with port and rejects external hosts', () => {
   assert.equal(parseHubOrigin('https://127.0.0.1:55138/'), 'https://127.0.0.1:55138');
-  assert.equal(parseHubOrigin('http://127.0.0.1:3000/'), null);
-  assert.equal(
-    parseHubOrigin('http://127.0.0.1:3000/', { allowedHttpOrigin: 'http://127.0.0.1:3000' }),
-    'http://127.0.0.1:3000',
-  );
-  assert.equal(
-    parseHubOrigin('http://127.0.0.1:3080/', { allowedHttpOrigin: 'http://127.0.0.1:3000' }),
-    null,
-  );
+  assert.equal(parseHubOrigin('http://127.0.0.1:56402/'), 'http://127.0.0.1:56402');
+  assert.equal(parseHubOrigin('http://localhost:56402/'), 'http://localhost:56402');
+  assert.equal(parseHubOrigin('http://127.0.0.1/'), null);
   assert.equal(parseHubOrigin('https://example.com:443/'), null);
   assert.equal(parseHubOrigin('about:blank'), null);
 });

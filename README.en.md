@@ -19,7 +19,7 @@ Modifying `/Applications/Antigravity.app/Contents/Resources/app.asar` directly o
 
 This tool leaves `/Applications/Antigravity.app` completely unmodified and launches it through Electron's private inherited `--remote-debugging-pipe` (FD 3/4, no TCP port opened):
 
-- **Browser-level CDP `Fetch.enable`**: Intercepts `https://127.0.0.1:*/workers/pdfjs_loader.mjs*` and `https://127.0.0.1:*/__agy_pdf_assets/*` before any window, restored PDF tab, iframe, or Web Worker runs.
+- **Browser-level CDP `Fetch.enable`**: Intercepts `http(s)://127.0.0.1:*/workers/pdfjs_loader.mjs*` and `http(s)://127.0.0.1:*/__agy_pdf_assets/*` before any window, restored PDF tab, iframe, or Web Worker runs (compatible with both `2.39.x` HTTPS and `2.40.0+` HTTP Hub origins).
 - **Offline `pdfjs-dist@5.3.93` assets**: Serves 168 `.bcmap` files, 14 standard fonts, ICC profiles, and version-gated WASM decoders directly from local disk with zero CDN dependency.
 - **Resilient across official updates**: Automatically injects missing `cMapUrl` / `standardFontDataUrl` / `iccUrl` / `useSystemFonts`, installs a main-world `globalThis.__resolvePdfjs` fallback hook in case the loader filename changes, and yields automatically if a future official release supplies its own `cMapUrl`.
 - **Optional Chinese UI localization**: Loads dictionary data from `Antigravity-Chinese-Localization` inside a restricted `vm` sandbox (no host `require`/`fs`/`process`) and injects it into an isolated world on verified Hub windows and `plugin://` subframes.

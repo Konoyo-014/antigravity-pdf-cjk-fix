@@ -1,6 +1,6 @@
 {
   "name": "antigravity-pdf-cjk-fix",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Update-proof, Google-signature-preserving PDF CJK rendering fix and optional Chinese UI launcher for Google Antigravity Desktop on macOS",
   "author": "Konoyo-014",

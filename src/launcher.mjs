@@ -200,20 +200,6 @@ async function quitExistingAntigravityGracefully(appPath, timeoutMs = 15000) {
   return false;
 }
 
-function resolveAllowedHttpOrigin(env, explicitOrigin) {
-  if (explicitOrigin) return explicitOrigin;
-  if (!env?.DEV_URL) return null;
-  try {
-    const u = new URL(env.DEV_URL);
-    if (u.protocol === 'http:' && u.hostname === '127.0.0.1' && u.port) {
-      return u.origin;
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-
 function signalReadyFile(readyFile, payload) {
   if (!readyFile) return;
   try {
@@ -234,7 +220,6 @@ export async function launchAntigravityEnhanced({
   skipVerify = false,
   allowRestart = false,
   interactiveGui = false,
-  allowedHttpOrigin = null,
   readyFile = null,
   startupTimeoutMs = 45000,
   onReady = null,
@@ -366,7 +351,6 @@ export async function launchAntigravityEnhanced({
     enableI18n: Boolean(i18nData),
     i18nInjectionCode: i18nData?.injectionCode || null,
     assetsRoot,
-    allowedHttpOrigin: resolveAllowedHttpOrigin(env, allowedHttpOrigin),
     onReady: (info) => {
       if (ready || finishing) return;
       ready = true;

@@ -16,13 +16,15 @@ const MAX_ASSET_CACHE_BYTES = 16 * 1024 * 1024;
 const IGNORABLE_CDP_ERR =
   /execution context (?:was destroyed|with given id)|cannot find context|no frame|frame.*not found|session with given id|target closed|no target|invalid interceptionid|interceptionid|fetch domain is not enabled/i;
 
-export function parseHubOrigin(url, { allowedHttpOrigin = null } = {}) {
+const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+// Antigravity 2.39.x 使用 https://127.0.0.1:<port>，2.40.0+ 改为 http://127.0.0.1:<port>；
+// 内置浏览器标签页访问本地服务时不会暴露官方 Preload 桥接，会在 configurePage 中由 HUB_BRIDGE_EXPR 拦截排除。
+export function parseHubOrigin(url) {
   try {
     const parsed = new URL(url);
-    if (parsed.protocol === 'https:' && parsed.hostname === '127.0.0.1' && parsed.port) {
-      return parsed.origin;
-    }
-    if (allowedHttpOrigin && parsed.origin === allowedHttpOrigin) {
+    const protoOk = parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    if (protoOk && LOOPBACK_HOSTS.has(parsed.hostname) && parsed.port) {
       return parsed.origin;
     }
   } catch {
@@ -31,15 +33,18 @@ export function parseHubOrigin(url, { allowedHttpOrigin = null } = {}) {
   return null;
 }
 
-export function buildBrowserFetchPatterns({ allowedHttpOrigin = null } = {}) {
-  const patterns = [
-    { urlPattern: `https://127.0.0.1:*${PDFJS_LOADER_PATH}*`, requestStage: 'Request' },
-    { urlPattern: `https://127.0.0.1:*${ASSETS_URL_PREFIX}*`, requestStage: 'Request' },
+export function buildBrowserFetchPatterns() {
+  const bases = [
+    'http://127.0.0.1:*',
+    'https://127.0.0.1:*',
+    'http://localhost:*',
+    'https://localhost:*',
   ];
-  if (allowedHttpOrigin) {
+  const patterns = [];
+  for (const base of bases) {
     patterns.push(
-      { urlPattern: `${allowedHttpOrigin}${PDFJS_LOADER_PATH}*`, requestStage: 'Request' },
-      { urlPattern: `${allowedHttpOrigin}${ASSETS_URL_PREFIX}*`, requestStage: 'Request' },
+      { urlPattern: `${base}${PDFJS_LOADER_PATH}*`, requestStage: 'Request' },
+      { urlPattern: `${base}${ASSETS_URL_PREFIX}*`, requestStage: 'Request' },
     );
   }
   return patterns;
@@ -52,7 +57,6 @@ export function attachAntigravityController({
   enableI18n = true,
   i18nInjectionCode = null,
   assetsRoot = ASSETS_ROOT,
-  allowedHttpOrigin = null,
   onReady = () => {},
   onLog = () => {},
   onError = () => {},
@@ -156,7 +160,7 @@ export function attachAntigravityController({
         return;
       }
       const url = new URL(request.url);
-      if (!parseHubOrigin(url.href, { allowedHttpOrigin })) {
+      if (!parseHubOrigin(url.href)) {
         await send('Fetch.continueRequest', { requestId }, sessionId);
         return;
       }
@@ -300,7 +304,7 @@ export function attachAntigravityController({
     const source = session.i18nOrigin ? getOrBuildI18nSource(session.i18nOrigin) : null;
     if (!source) return;
     const { frame, childFrames = [] } = tree;
-    const frameOrigin = parseHubOrigin(frame.url, { allowedHttpOrigin });
+    const frameOrigin = parseHubOrigin(frame.url);
     const shouldInject =
       (isRoot && frameOrigin === session.i18nOrigin) ||
       (!isRoot && typeof frame.url === 'string' && frame.url.startsWith('plugin://'));
@@ -362,7 +366,7 @@ export function attachAntigravityController({
   async function configurePage(sessionId, session, { isFrameNavigated = false } = {}) {
     await enableSession(sessionId, session);
     const { frameTree } = await send('Page.getFrameTree', {}, sessionId);
-    const origin = parseHubOrigin(frameTree.frame.url, { allowedHttpOrigin });
+    const origin = parseHubOrigin(frameTree.frame.url);
     if (!origin) {
       session.page.origin = null;
       await disableSessionHooks(sessionId, session);
@@ -425,7 +429,7 @@ export function attachAntigravityController({
       }
       return;
     }
-    const subOrigin = parseHubOrigin(url, { allowedHttpOrigin });
+    const subOrigin = parseHubOrigin(url);
     if (subOrigin && subOrigin === session.page.origin) {
       await installPdfFallbackHook(sessionId, session, subOrigin, `${frameTree.frame.id}:${frameTree.frame.loaderId || ''}`);
     }
@@ -433,7 +437,7 @@ export function attachAntigravityController({
 
   async function discover(target) {
     if (!target || (target.type !== 'page' && target.type !== 'webview')) return;
-    if (!parseHubOrigin(target.url, { allowedHttpOrigin })) return;
+    if (!parseHubOrigin(target.url)) return;
     if (pages.has(target.targetId)) {
       const existing = pages.get(target.targetId);
       if (existing?.sessionId && !existing.origin) {
@@ -500,7 +504,7 @@ export function attachAntigravityController({
     if (enablePdfFix) {
       await send(
         'Fetch.enable',
-        { patterns: buildBrowserFetchPatterns({ allowedHttpOrigin }) },
+        { patterns: buildBrowserFetchPatterns() },
         undefined,
         cmdOpts,
       );
