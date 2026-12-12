@@ -1,0 +1,40 @@
+{
+  "name": "antigravity-pdf-cjk-fix",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Update-proof, Google-signature-preserving PDF CJK rendering fix and optional Chinese UI launcher for Google Antigravity Desktop on macOS",
+  "author": "Konoyo-014",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Konoyo-014/antigravity-pdf-cjk-fix.git"
+  },
+  "homepage": "https://github.com/Konoyo-014/antigravity-pdf-cjk-fix#readme",
+  "bugs": {
+    "url": "https://github.com/Konoyo-014/antigravity-pdf-cjk-fix/issues"
+  },
+  "keywords": [
+    "antigravity",
+    "google-antigravity",
+    "pdf",
+    "pdfjs",
+    "cjk",
+    "chinese",
+    "cmap",
+    "macos",
+    "cdp"
+  ],
+  "bin": {
+    "agy-plus": "./bin/agy-plus.mjs"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/unit.test.mjs tests/pdf-cjk-e2e.test.mjs tests/real-antigravity.test.mjs",
+    "test:unit": "node --test tests/unit.test.mjs",
+    "test:e2e": "node --test tests/pdf-cjk-e2e.test.mjs",
+    "test:live": "node --test tests/real-antigravity.test.mjs",
+    "check": "node ./bin/agy-plus.mjs --check"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}

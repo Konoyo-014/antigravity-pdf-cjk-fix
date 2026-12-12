@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: npm run test:unit
+      - name: Check shell script syntax
+        run: |
+          bash -n bin/agy-plus-watcher.sh
+          bash -n scripts/install-macos.sh
+          bash -n scripts/uninstall-macos.sh

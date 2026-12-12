@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+PROJECT.yaml
+*.log
+*.tmp

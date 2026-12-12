@@ -1,0 +1,10 @@
+{
+  "source": "pdfjs-dist@5.3.93",
+  "wasmCompatiblePrefix": "5.3.",
+  "directories": {
+    "cmaps": "168 binary .bcmap files (Simplified/Traditional Chinese, Japanese, Korean)",
+    "standard_fonts": "14 standard PDF fallback fonts (Foxit + Liberation)",
+    "iccs": "ICC color profiles",
+    "wasm": "OpenJPEG and QCMS WebAssembly decoders for pdfjs-dist 5.3.x"
+  }
+}
